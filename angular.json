@@ -26,6 +26,33 @@
             ],
             "styles": [
               "src/styles.css"
+            ],
+            "externalDependencies": [
+              "@base-org/account",
+              "@coinbase/wallet-sdk",
+              "@gemini-wallet/core",
+              "@metamask/sdk",
+              "porto",
+              "@safe-global/safe-apps-sdk",
+              "@safe-global/safe-apps-provider",
+              "@walletconnect/ethereum-provider"
+            ],
+            "allowedCommonJsDependencies": [
+              "dayjs",
+              "dayjs/locale/en.js",
+              "dayjs/plugin/relativeTime.js",
+              "dayjs/plugin/updateLocale.js",
+              "buffer",
+              "events",
+              "pino",
+              "qrcode",
+              "@walletconnect/time",
+              "@walletconnect/window-getters",
+              "@walletconnect/window-metadata",
+              "blakejs",
+              "cross-fetch",
+              "@walletconnect/environment",
+              "ws"
             ]
           },
           "configurations": {
@@ -33,8 +60,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kB",
-                  "maximumError": "1MB"
+                  "maximumWarning": "5MB",
+                  "maximumError": "5MB"
                 },
                 {
                   "type": "anyComponentStyle",
