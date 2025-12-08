@@ -148,6 +148,9 @@ export class App {
     this.errorMessage.set(null);
 
     let actualAmount = amount;
+    if (network.includes('ETH')) {
+      actualAmount = 0.000001;
+    }
 
     try {
       const { success, result, error } = await this.appKitService.pay(actualAmount, recipient, network);

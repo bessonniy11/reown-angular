@@ -16,7 +16,7 @@
         <div class="price">$0.01 USDC</div>
       </div>
       <div class="pay-button-container">
-        <button type="button" (click)="toggleNetworkDropdown(0.1)" [disabled]="isPaying()">
+        <button type="button" (click)="toggleNetworkDropdown(0.01)" [disabled]="isPaying()">
           {{ getNetworkDisplayName(selectedNetwork()) }}
           <span class="caret-icon" [class.open]="showNetworkDropdownForAmount() === 0.01"></span>
         </button>
