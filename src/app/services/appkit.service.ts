@@ -1,8 +1,10 @@
-import { Injectable, signal, OnDestroy } from '@angular/core';
+import { Injectable, signal, OnDestroy, effect } from '@angular/core';
 import { createAppKit } from '@reown/appkit';
 import { WagmiAdapter } from '@reown/appkit-adapter-wagmi';
 import type { AppKitNetwork } from '@reown/appkit/networks';
 import { arbitrum, mainnet as ethereum, base, optimism, polygon, baseSepolia } from '@reown/appkit/networks'; // Добавлены импорты сетей
+import { HttpClient } from '@angular/common/http';
+import { interval, Subscription, Subject, takeUntil } from 'rxjs';
 import {
   baseETH,
   baseUSDC,
@@ -125,9 +127,26 @@ export class AppKitService implements OnDestroy {
   /**
    * A signal indicating whether the AppKit modal is currently open.
    */
-  readonly isModalOpen = signal(false); // New signal for modal open state
+  readonly isModalOpen = signal(false);
 
-  constructor() {
+  /**
+   * A private signal holding the current ETH to USD exchange rate.
+   * @private
+   */
+  private readonly _ethToUsdRate = signal<number | null>(null);
+
+  /**
+   * Public, read-only access to the ETH to USD exchange rate.
+   */
+  readonly ethToUsdRate = this._ethToUsdRate.asReadonly();
+
+  /**
+   * Subject to control the unsubscription of the ETH rate polling interval.
+   * @private
+   */
+  private readonly _stopEthRatePolling = new Subject<void>();
+
+  constructor(private readonly http: HttpClient) {
     // Initialize the wallet connection state from localStorage on startup.
     this.hydrateWalletConnectedFromStorage();
     // Listen for cross-tab storage changes.
@@ -142,13 +161,18 @@ export class AppKitService implements OnDestroy {
       });
     }
     this.subscribeToAppKitEvents();
+
+    // The effect to start/stop ETH rate polling based on modal open state is removed.
+    // Control of ETH rate polling will now be managed by the App component.
   }
 
   /**
    * Lifecycle hook that unsubscribes from all AppKit events when the service is destroyed.
+   * Also stops ETH rate polling.
    */
   ngOnDestroy(): void {
     this.cleanupSubscriptions();
+    this.stopFetchingEthRate();
   }
 
   /**
@@ -362,5 +386,54 @@ export class AppKitService implements OnDestroy {
       clearTimeout(this.modalCloseTimeout);
       this.modalCloseTimeout = null;
     }
+  }
+
+  /**
+   * Starts fetching the ETH to USD exchange rate every minute.
+   * The polling will stop when `stopFetchingEthRate` is called or the service is destroyed.
+   */
+  public startFetchingEthRate(): void {
+    // Fetch immediately on start
+    this.fetchEthToUsdRate();
+
+    // Stop any existing polling before starting a new one
+    this._stopEthRatePolling.next();
+
+    // Start polling every minute (60000 ms)
+    interval(60000)
+      .pipe(takeUntil(this._stopEthRatePolling))
+      .subscribe(() => this.fetchEthToUsdRate());
+  }
+
+  /**
+   * Stops the ETH to USD exchange rate polling.
+   */
+  public stopFetchingEthRate(): void {
+    this._stopEthRatePolling.next();
+    this._ethToUsdRate.set(null); // Clear the rate when polling stops
+  }
+
+  /**
+   * Fetches the current ETH to USD exchange rate from CoinGecko API.
+   * Updates the `_ethToUsdRate` signal with the fetched value.
+   * @private
+   */
+  private fetchEthToUsdRate(): void {
+    const coingeckoApiUrl = 'https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=usd';
+    this.http.get<{ ethereum: { usd: number } }>(coingeckoApiUrl).subscribe({
+      next: (response) => {
+        if (response?.ethereum?.usd) {
+          this._ethToUsdRate.set(response.ethereum.usd);
+          console.log('Fetched ETH to USD rate:', response.ethereum.usd);
+        } else {
+          console.warn('CoinGecko API did not return expected ETH/USD rate.', response);
+          this._ethToUsdRate.set(null);
+        }
+      },
+      error: (err) => {
+        console.error('Error fetching ETH to USD rate from CoinGecko API:', err);
+        this._ethToUsdRate.set(null);
+      }
+    });
   }
 }

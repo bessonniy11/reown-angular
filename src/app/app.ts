@@ -67,6 +67,8 @@ export class App {
         console.log('App Effect (wallet): Wallet disconnected, resetting payment state.');
         this.isPaying.set(false);
         this.showNetworkDropdownForAmount.set(null);
+        // Stop ETH rate polling if wallet disconnects
+        this.appKitService.stopFetchingEthRate();
       }
     });
 
@@ -85,6 +87,18 @@ export class App {
         console.log('App Effect (modal): Modal closed while payment in progress, resetting payment state.');
         this.isPaying.set(false);
         this.showNetworkDropdownForAmount.set(null);
+        // Stop ETH rate polling if modal closes during payment
+        this.appKitService.stopFetchingEthRate();
+      }
+    });
+
+    // Effect to start/stop ETH rate polling based on selected network
+    effect(() => {
+      const currentNetwork = this.selectedNetwork();
+      if (currentNetwork.includes('ETH')) {
+        this.appKitService.startFetchingEthRate();
+      } else {
+        this.appKitService.stopFetchingEthRate();
       }
     });
   }
@@ -97,6 +111,12 @@ export class App {
   toggleNetworkDropdown(amount: number): void {
     if (this.appKitService.walletConnected()) {
       // If wallet is connected, prevent opening dropdown and proceed to pay
+      // Ensure ETH rate polling is active if selected network is ETH
+      if (this.selectedNetwork().includes('ETH')) {
+        this.appKitService.startFetchingEthRate();
+      } else {
+        this.appKitService.stopFetchingEthRate();
+      }
       this.pay(amount, this.recipientAddress.trim(), this.selectedNetwork());
       return;
     }
@@ -116,6 +136,14 @@ export class App {
   selectNetwork(amount: number, network: string): void {
     this.selectedNetwork.set(network);
     this.showNetworkDropdownForAmount.set(null); // Close dropdown
+
+    // Manage ETH rate polling based on selected network
+    if (network.includes('ETH')) {
+      this.appKitService.startFetchingEthRate();
+    } else {
+      this.appKitService.stopFetchingEthRate();
+    }
+
     this.pay(amount, this.recipientAddress.trim(), network); // Initiate payment with selected network
   }
 
@@ -147,9 +175,21 @@ export class App {
     this.paymentStatus.set(null);
     this.errorMessage.set(null);
 
+    // Apply a test amount for USDT and USDC networks.
     let actualAmount = amount;
     if (network.includes('ETH')) {
-      actualAmount = 0.000001;
+      const ethToUsdRate = this.appKitService.ethToUsdRate();
+      if (ethToUsdRate) {
+        // Convert USD to ETH and round to 6 decimal places for display and practical use
+        actualAmount = parseFloat((amount / ethToUsdRate).toFixed(6));
+        console.log(`Converted ${amount} USD to ${actualAmount} ETH using rate ${ethToUsdRate}`);
+      } else {
+        // Prevent payment if ETH rate is not available
+        this.paymentStatus.set('error');
+        this.errorMessage.set('ETH to USD rate not available. Please try again.');
+        this.isPaying.set(false); // Ensure payment state is reset
+        return; // Stop the payment process
+      }
     }
 
     try {
