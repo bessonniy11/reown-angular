@@ -1,0 +1,85 @@
+<div class="page">
+  <header class="hero">
+    <!-- <img src="/reown.svg" alt="Reown" class="logo" /> -->
+    <h1>AppKit Pay on Angular</h1>
+    <p class="subtitle">
+      Buy donations with crypto via Reown AppKit Pay. Network: Base Sepolia.
+    </p>
+  </header>
+
+  <main class="container">
+    <article class="card">
+      <img src="/donut1.webp" alt="One Donut" class="donut-image" />
+      <div class="content">
+        <div class="title">One Donut</div>
+        <p>A glazed donut, perfect for a quick snack.</p>
+        <div class="price">$0.000001 USDC</div>
+      </div>
+      <div class="pay-button-container">
+        <button type="button" (click)="toggleNetworkDropdown(0.000001)" [disabled]="isPaying()">
+          {{ getNetworkDisplayName(selectedNetwork()) }}
+          <span class="caret-icon" [class.open]="showNetworkDropdownForAmount() === 0.000001"></span>
+        </button>
+        <div class="network-dropdown" *ngIf="showNetworkDropdownForAmount() === 0.000001">
+          <div
+            *ngFor="let network of availableNetworks"
+            class="network-option"
+            (click)="selectNetwork(0.000001, network)"
+            [class.selected]="selectedNetwork() === network"
+          >
+            {{ getNetworkDisplayName(network) }}
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <img src="/donut2.jpg" alt="Box of Donuts" class="donut-image" />
+      <div class="content">
+        <div class="title">Box of Donuts</div>
+        <p>A set of 6 donuts — great for a team or friends.</p>
+        <div class="price">$0.000002 USDC</div>
+      </div>
+      <div class="pay-button-container">
+        <button type="button" (click)="toggleNetworkDropdown(0.000002)" [disabled]="isPaying()">
+          {{ getNetworkDisplayName(selectedNetwork()) }}
+          <span class="caret-icon" [class.open]="showNetworkDropdownForAmount() === 0.000002"></span>
+        </button>
+        <div class="network-dropdown" *ngIf="showNetworkDropdownForAmount() === 0.000002">
+          <div
+            *ngFor="let network of availableNetworks"
+            class="network-option"
+            (click)="selectNetwork(0.000002, network)"
+            [class.selected]="selectedNetwork() === network"
+          >
+            {{ getNetworkDisplayName(network) }}
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="card full-width">
+      <div class="content">
+        <div class="title">Recipient Address</div>
+        <p>Specify the wallet that should receive the payment.</p>
+        <input
+          type="text"
+          name="recipientAddress"
+          placeholder="0x..."
+          autocomplete="off"
+          data-1p-ignore
+          [(ngModel)]="recipientAddress"
+        />
+        <small class="hint">You can specify your test address on Base Sepolia.</small>
+      </div>
+    </article>
+
+  </main>
+
+  <section class="status" *ngIf="paymentStatus() || errorMessage()">
+    <h2>Payment Status</h2>
+    <p *ngIf="paymentStatus() === 'success'" class="success">Payment successful.</p>
+    <p *ngIf="paymentStatus() === 'error'" class="error">Error: {{ errorMessage() }}</p>
+    <p *ngIf="isPaying()" class="pending">Operation in progress...</p>
+  </section>
+</div>
