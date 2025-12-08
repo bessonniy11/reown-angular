@@ -13,18 +13,18 @@
       <div class="content">
         <div class="title">One Donut</div>
         <p>A glazed donut, perfect for a quick snack.</p>
-        <div class="price">$0.000001 USDC</div>
+        <div class="price">$0.01 USDC</div>
       </div>
       <div class="pay-button-container">
-        <button type="button" (click)="toggleNetworkDropdown(0.000001)" [disabled]="isPaying()">
+        <button type="button" (click)="toggleNetworkDropdown(0.1)" [disabled]="isPaying()">
           {{ getNetworkDisplayName(selectedNetwork()) }}
-          <span class="caret-icon" [class.open]="showNetworkDropdownForAmount() === 0.000001"></span>
+          <span class="caret-icon" [class.open]="showNetworkDropdownForAmount() === 0.01"></span>
         </button>
-        <div class="network-dropdown" *ngIf="showNetworkDropdownForAmount() === 0.000001">
+        <div class="network-dropdown" *ngIf="showNetworkDropdownForAmount() === 0.01">
           <div
             *ngFor="let network of availableNetworks"
             class="network-option"
-            (click)="selectNetwork(0.000001, network)"
+            (click)="selectNetwork(0.01, network)"
             [class.selected]="selectedNetwork() === network"
           >
             {{ getNetworkDisplayName(network) }}
@@ -38,18 +38,18 @@
       <div class="content">
         <div class="title">Box of Donuts</div>
         <p>A set of 6 donuts — great for a team or friends.</p>
-        <div class="price">$0.000002 USDC</div>
+        <div class="price">$0.02 USDC</div>
       </div>
       <div class="pay-button-container">
-        <button type="button" (click)="toggleNetworkDropdown(0.000002)" [disabled]="isPaying()">
+        <button type="button" (click)="toggleNetworkDropdown(0.02)" [disabled]="isPaying()">
           {{ getNetworkDisplayName(selectedNetwork()) }}
-          <span class="caret-icon" [class.open]="showNetworkDropdownForAmount() === 0.000002"></span>
+          <span class="caret-icon" [class.open]="showNetworkDropdownForAmount() === 0.02"></span>
         </button>
-        <div class="network-dropdown" *ngIf="showNetworkDropdownForAmount() === 0.000002">
+        <div class="network-dropdown" *ngIf="showNetworkDropdownForAmount() === 0.02">
           <div
             *ngFor="let network of availableNetworks"
             class="network-option"
-            (click)="selectNetwork(0.000002, network)"
+            (click)="selectNetwork(0.02, network)"
             [class.selected]="selectedNetwork() === network"
           >
             {{ getNetworkDisplayName(network) }}
