@@ -283,11 +283,14 @@ export class AppKitService implements OnDestroy {
       return { success: false, error: 'Unsupported payment asset' };
     }
 
-    return pay({
+    const paymentResult = await pay({
       paymentAsset: paymentAsset,
       recipient,
       amount
     });
+    console.log('[Reown Pay Result]:', paymentResult);
+    console.log('[Reown Wallet Info after payment]:', await this.appKit.getWalletInfo());
+    return paymentResult;
   }
 
   /**
